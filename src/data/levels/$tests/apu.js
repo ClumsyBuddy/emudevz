@@ -1287,6 +1287,36 @@ it("updates the frame sequencer on every `step(...)` call", () => {
   use: ({ id }, book) => id >= book.getId("5c.7"),
 });
 
+it("calls `frameSequencer.step()` <before> calling `onSample(...)`", () => {
+  const APU = mainModule.default.APU;
+  const apu = new APU({});
+
+  const onSample = sinon.spy();
+  apu.frameSequencer.step = sinon.spy();
+
+  for (let i = 0; i < 19; i++) {
+    apu.step(onSample);
+    expect(onSample).to.not.have.been.called;
+  }
+  apu.step(onSample);
+  expect(onSample).to.have.been.calledOnce;
+  expect(apu.frameSequencer.step, "frameSequencer.step").to.have.been.called;
+
+  const frameStepCall = apu.frameSequencer.step.getCall(19); // (20th call)
+  const onSampleCall = onSample.getCall(0);
+
+  if (!frameStepCall.calledBefore(onSampleCall)) {
+    throw new Error(
+      "`frameSequencer.step()` was not called before `onSample(...)`."
+    );
+  }
+})({
+  locales: {
+    es: "llama a `frameSequencer.step()` <antes> de llamar a `onSample(...)`",
+  },
+  use: ({ id }, book) => id >= book.getId("5c.7"),
+});
+
 // 5c.8 Pulse Channels (3/5): Length counter
 
 it("`PulseChannel`: has a `lengthCounter` property", () => {
@@ -3494,6 +3524,26 @@ it("`NoiseChannel`: `step()` increments `dividerCount` and updates `shift` every
   locales: {
     es:
       "`NoiseChannel`: `step()` incrementa `dividerCount` y actualiza `shift` cada período de ruido",
+  },
+  use: ({ id }, book) => id >= book.getId("5c.15"),
+});
+
+it("`NoiseChannel`: `step()` resets `dividerCount` when it's >= the noise period", () => {
+  const APU = mainModule.default.APU;
+  const apu = new APU({});
+
+  const channel = apu.channels.noise;
+  channel.dividerCount = 99;
+
+  // periodId = 0 => period = noisePeriods[0] = 2
+  apu.registers.noise.form.onWrite(0b00000000);
+
+  channel.step();
+  expect(channel.dividerCount).to.equalN(0, "dividerCount");
+})({
+  locales: {
+    es:
+      "`NoiseChannel`: `step()` reinicia `dividerCount` cuando es >= al período de ruido",
   },
   use: ({ id }, book) => id >= book.getId("5c.15"),
 });

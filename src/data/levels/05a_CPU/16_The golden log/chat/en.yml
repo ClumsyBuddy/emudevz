@@ -23,6 +23,7 @@ golden:
   - so far, I only ran basic tests to your code
   - this will go through all types of corner cases, verifying that your CPU is solid
   - if you find discrepancies, you'll have to figure out the cause or ask for help online
+  - you can edit your files using the "Search files..." button in the top-right corner
   - use the ⏩  button and reach the end of the golden log!
   run-after-messages: |
     set((m) => {
@@ -70,6 +71,10 @@ fix:
   - ...golden
 
 unexpected:
+  run: |
+    set((m) => {
+      m.$canRun = false;
+    });
   messages:
   - 💥  what?! 💥
   - maybe you have a subtle bug that my unit tests didn't catch
@@ -80,6 +85,10 @@ unexpected:
   - and remember the log format, 📄  ~/roms/_test/golden_log_format.md~
   - you should be able to find the cause using this method
   - if not, ask for help online 🌎
+  run-after-messages: |
+    set((m) => {
+      m.$canRun = true;
+    });
   events:
   - ...golden
 
